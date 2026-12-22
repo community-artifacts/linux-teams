@@ -2,6 +2,7 @@
 // Teams puts the unread count in the page title, e.g. "(3) Chat | Microsoft Teams"; report it
 // to the tray app, which swaps its icon.
 import { setInterval, setTimeout, clearTimeout } from "resource://gre/modules/Timer.sys.mjs";
+import { Downloads } from "resource://gre/modules/Downloads.sys.mjs";
 
 const ENDPOINT = "http://127.0.0.1:47653/unread";
 
@@ -41,6 +42,52 @@ for (const origin of ["https://teams.cloud.microsoft", "https://teams.microsoft.
     dump(`[tray] notification grant failed for ${origin}: ${error}\n`);
   }
 }
+
+// Firefox reports downloads in a panel attached to its toolbar button, and userChrome.css hides
+// the toolbar, so files were saved with nothing on screen. Show desktop notifications instead.
+// Clicking one opens the folder that contains the file.
+const bootTime = Date.now();
+const downloadStates = new WeakMap();
+
+function notifyDownload(download, title, text) {
+  try {
+    const alert = Cc["@mozilla.org/alert-notification;1"].createInstance(Ci.nsIAlertNotification);
+    alert.init(`tray-download-${download.startTime?.getTime()}-${download.target.path}`, "", title, text, true);
+    Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService).showAlert(alert, (_subject, topic) => {
+      if (topic === "alertclickcallback") {
+        download.showContainingDirectory().catch(error => dump(`[tray] cannot open the download folder: ${error}\n`));
+      }
+    });
+  } catch (error) {
+    dump(`[tray] download notification failed: ${error}\n`);
+  }
+}
+
+function onDownload(download) {
+  // The list also holds downloads restored from earlier sessions; those are old news.
+  if (!download.startTime || download.startTime.getTime() < bootTime) {
+    return;
+  }
+  const state = download.succeeded ? "finished" : download.error ? "failed" : download.canceled ? "canceled" : "started";
+  if (downloadStates.get(download) === state) {
+    return; // progress update
+  }
+  downloadStates.set(download, state);
+  dump(`[tray] download ${state}\n`);
+  const name = PathUtils.filename(download.target.path);
+  if (state === "started") {
+    notifyDownload(download, "Downloading…", name);
+  } else if (state === "finished") {
+    notifyDownload(download, "Download complete", `${name}\nSaved in ${PathUtils.parent(download.target.path)}`);
+  } else if (state === "failed") {
+    const blocked = download.error.becauseBlocked || download.error.becauseBlockedByReputationCheck;
+    notifyDownload(download, blocked ? "Download blocked by Firefox" : "Download failed", name);
+  }
+}
+
+Downloads.getList(Downloads.ALL)
+  .then(list => list.addView({ onDownloadAdded: onDownload, onDownloadChanged: onDownload }))
+  .catch(error => dump(`[tray] download notifications disabled: ${error}\n`));
 
 let lastTitle = null;
 

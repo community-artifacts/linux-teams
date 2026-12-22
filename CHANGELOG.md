@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1] - 2026-12-22
+
+### Added
+- Every log line now starts with the date and time.
+
+### Fixed
+- Downloads gave no sign that they had worked: Firefox's downloads panel needs the hidden toolbar. A desktop notification now shows when a download starts, finishes or fails; clicking it opens the folder.
+
 ## [0.2.0] - 2026-11-05
 
 ### Added
@@ -53,5 +61,6 @@ First release: Microsoft Teams running through firefoxpwa, packaged as a single 
 - The unread badge reports only the active account.
 - The tray icon needs the AppIndicator extension on GNOME.
 
+[0.2.1]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.2.1
 [0.2.0]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.2.0
 [0.1.1]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.1.1
