@@ -29,6 +29,15 @@ cp -r /usr/share/firefoxpwa/userchrome "$LIB/sysdata/"
 cp -a "$SRC_RUNTIME" "$LIB/runtime"
 curl -fsSL -o "$LIB/teams.png" https://teams.public.onecdn.static.microsoft/evergreen-assets/icons/windows/teams-icon-pwa-v2025-256.png
 
+# AppStream metadata, under a reverse-DNS id so appimagetool stops warning about the
+# missing metainfo file (the desktop id must match the metainfo basename).
+APPID=org.community.teams-for-linux
+mv "$APPDIR/usr/share/applications/Teams for Linux.desktop" "$APPDIR/usr/share/applications/$APPID.desktop"
+rm -f "$APPDIR/Teams for Linux.desktop"
+ln -sf "usr/share/applications/$APPID.desktop" "$APPDIR/$APPID.desktop"
+mkdir -p "$APPDIR/usr/share/metainfo"
+cp "$ROOT/packaging/$APPID.appdata.xml" "$APPDIR/usr/share/metainfo/$APPID.appdata.xml"
+
 chmod -R a+rX "$APPDIR"
 mkdir -p "$OUT"
 ARCH=x86_64 "$APPIMAGETOOL" "$APPDIR" "$OUT/Teams_for_Linux-x86_64.AppImage"

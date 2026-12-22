@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-12-22
+
+### Added
+- The tray menu shows the running version at the top.
+
+### Fixed
+- Ctrl+clicking a link inside a conversation no longer leaves a blank window. firefoxpwa allows only one tab, so it was closing the Teams tab to open the link and leaving an empty window behind. The link now opens in your default browser and the temporary tab is removed, keeping Teams in place.
+
+### Changed
+- The CI and release workflows use `actions/checkout` and `actions/upload-artifact` on Node 24, clearing the Node 20 deprecation warning.
+- The AppImage ships AppStream metadata (`org.community.teams-for-linux.appdata.xml`) under a reverse-DNS application id, clearing appimagetool's missing-metadata warnings.
+
 ## [0.2.1] - 2026-12-22
 
 ### Added
@@ -61,6 +73,7 @@ First release: Microsoft Teams running through firefoxpwa, packaged as a single 
 - The unread badge reports only the active account.
 - The tray icon needs the AppIndicator extension on GNOME.
 
+[0.2.2]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.2.2
 [0.2.1]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.2.1
 [0.2.0]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.2.0
 [0.1.1]: https://github.com/community-artifacts/linux-teams/releases/tag/v0.1.1

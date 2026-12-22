@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.community.teams-for-linux</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>Teams for Linux</name>
+  <summary>Microsoft Teams as a standalone Linux app</summary>
+  <description>
+    <p>
+      Teams for Linux runs Microsoft Teams in a clean Firefox window (no address bar or
+      menus) through firefoxpwa, with a tray icon. Everything it needs ships inside one
+      AppImage.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Single-window multi-account support, each account with its own login and data</li>
+      <li>Unread badge on the tray icon</li>
+      <li>Desktop notifications for Teams messages and for file downloads</li>
+      <li>Links to other sites open in your default browser</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">org.community.teams-for-linux.desktop</launchable>
+  <url type="homepage">https://github.com/community-artifacts/linux-teams</url>
+  <url type="bugtracker">https://github.com/community-artifacts/linux-teams/issues</url>
+  <developer_name>community-artifacts</developer_name>
+  <provides>
+    <binary>teams-tray</binary>
+  </provides>
+  <categories>
+    <category>Network</category>
+    <category>InstantMessaging</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.2.2" date="2026-12-22" />
+    <release version="0.2.1" date="2026-12-22" />
+    <release version="0.2.0" date="2026-11-05" />
+    <release version="0.1.1" date="2026-11-05" />
+    <release version="0.1.0" date="2026-10-30" />
+  </releases>
+</component>

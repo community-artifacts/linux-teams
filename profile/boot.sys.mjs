@@ -89,6 +89,48 @@ Downloads.getList(Downloads.ALL)
   .then(list => list.addView({ onDownloadAdded: onDownload, onDownloadChanged: onDownload }))
   .catch(error => dump(`[tray] download notifications disabled: ${error}\n`));
 
+// Teams opens Ctrl+clicked links with window.open, which Firefox turns into a new tab. firefoxpwa
+// allows a single tab, so it closed the Teams tab to make room and left a blank window. Keep the
+// Teams tab, send the link to the default browser and drop the temporary tab.
+const linkTabs = new Map(); // browserId -> { win, tab }
+
+Services.obs.addObserver(win => {
+  const { gBrowser } = win;
+  if (!gBrowser?._addTab) {
+    return; // firefoxpwa did not replace addTab in this window
+  }
+  const addTab = gBrowser.addTab;
+  gBrowser.addTab = function (url, params = {}) {
+    if (!params.openWindowInfo) {
+      return addTab.call(this, url, params);
+    }
+    const tab = gBrowser._addTab(url, params);
+    const id = tab.linkedBrowser.browserId;
+    linkTabs.set(id, { win, tab });
+    tab.addEventListener("TabClose", () => linkTabs.delete(id), { once: true });
+    return tab;
+  };
+}, "browser-delayed-startup-finished");
+
+Services.obs.addObserver(subject => {
+  const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+  const link = linkTabs.get(channel.browserId);
+  if (!link || !channel.isMainDocumentChannel || !channel.loadInfo.isTopLevelLoad) {
+    return;
+  }
+  linkTabs.delete(channel.browserId);
+  // Wait for firefoxpwa's own observer: it has already opened out-of-scope links and canceled them.
+  Services.tm.dispatchToMainThread(() => {
+    if (Components.isSuccessCode(channel.status)) {
+      channel.cancel(Cr.NS_BINDING_ABORTED);
+      link.win.MailIntegration._launchExternalUrl(channel.URI);
+    }
+    if (link.tab.isConnected && !link.tab.closing) {
+      link.win.gBrowser.removeTab(link.tab);
+    }
+  });
+}, "http-on-modify-request");
+
 let lastTitle = null;
 
 function poll() {
