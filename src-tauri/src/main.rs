@@ -606,6 +606,9 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|_, argv, _| launch(account_arg(&argv))))
         .setup(|app| {
+            let version = MenuItem::with_id(
+                app, "version", format!("Teams for Linux {}", env!("CARGO_PKG_VERSION")), false, None::<&str>,
+            )?;
             let show = MenuItem::with_id(app, "show", "Show Teams", true, None::<&str>)?;
             let accounts_menu = Submenu::with_id(app, "accounts", "Accounts", true)?;
             fill_accounts_menu(&accounts_menu, app);
@@ -620,7 +623,8 @@ fn main() {
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
-                &[&show, &accounts_menu, &PredefinedMenuItem::separator(app)?, &autostart, &minimized, &logs, &reset,
+                &[&version, &PredefinedMenuItem::separator(app)?, &show, &accounts_menu,
+                  &PredefinedMenuItem::separator(app)?, &autostart, &minimized, &logs, &reset,
                   &PredefinedMenuItem::separator(app)?, &quit],
             )?;
 
