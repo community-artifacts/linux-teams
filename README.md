@@ -41,6 +41,7 @@ The tray icon changes when you have unread messages.
 
 ## Notifications and links
 - Teams notifications are allowed automatically.
+- Downloaded files go to your Downloads folder. A notification shows when a download starts, finishes or fails; click it to open the folder.
 - Links to other sites open in your default browser. Microsoft sign-in and Teams pages stay in the app.
 
 ## Where files are kept
