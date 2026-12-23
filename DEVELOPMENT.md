@@ -51,6 +51,14 @@ cd src-tauri && cargo run
 ```
 Flags: `--account <site-id>` opens a specific account; `--autostart` behaves like a login start.
 
+## Tests
+```bash
+(cd src-tauri && cargo test --locked)   # tray logic
+node --check profile/boot.sys.mjs       # profile script syntax
+node --test profile/boot.test.mjs       # profile script regexes
+```
+CI runs these on every pull request to `develop` and `main`.
+
 ## Releases
 Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`:
 1. **Draft:** a draft release is created for the tag, with notes taken from the matching `CHANGELOG.md` section (or generated from commits if there is none).
