@@ -60,7 +60,7 @@ node --test profile/boot.test.mjs       # profile script regexes
 CI runs these on every pull request to `develop` and `main`.
 
 ## Releases
-Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`:
+Pushing a tag such as `v1.0.0` runs `.github/workflows/release.yml`:
 1. **Draft:** a draft release is created for the tag, with notes taken from the matching `CHANGELOG.md` section (or generated from commits if there is none).
 2. **Build:** the AppImage is built on `ubuntu-22.04` (firefoxpwa pinned by `FIREFOXPWA_VERSION`), and the AppImage and its `.sha256` are attached to the draft.
 3. **Publish:** only if the build succeeded and both files are attached, the draft is published and marked latest.
