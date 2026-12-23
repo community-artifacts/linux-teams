@@ -4,7 +4,7 @@ use std::{
     fs,
     io::{BufRead, BufReader, Read, Write},
     net::TcpListener,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     thread,
 };
@@ -113,16 +113,25 @@ fn labels_path() -> PathBuf {
 }
 
 fn load_labels() -> serde_json::Map<String, serde_json::Value> {
-    fs::read_to_string(labels_path())
+    read_labels(&labels_path())
+}
+
+/// Labels stored at `path`; empty when the file is missing or damaged.
+fn read_labels(path: &Path) -> serde_json::Map<String, serde_json::Value> {
+    fs::read_to_string(path)
         .ok()
         .and_then(|raw| serde_json::from_str(&raw).ok())
         .unwrap_or_default()
 }
 
+fn write_labels(path: &Path, labels: serde_json::Map<String, serde_json::Value>) {
+    let _ = fs::write(path, serde_json::Value::Object(labels).to_string());
+}
+
 fn save_label(profile: &str, name: &str, email: Option<&str>) {
     let mut labels = load_labels();
     set_label(&mut labels, profile, name, email);
-    let _ = fs::write(labels_path(), serde_json::Value::Object(labels).to_string());
+    write_labels(&labels_path(), labels);
 }
 
 fn set_label(labels: &mut serde_json::Map<String, serde_json::Value>, profile: &str, name: &str, email: Option<&str>) {
@@ -459,6 +468,11 @@ fn parse_request(req: &str) -> (String, String) {
     (path, body)
 }
 
+/// Unread count sent by the profile script; anything unreadable counts as none.
+fn parse_unread(body: &str) -> u32 {
+    body.parse().unwrap_or(0)
+}
+
 fn listen_for_unread(app: AppHandle) {
     thread::spawn(move || {
         let Ok(listener) = TcpListener::bind(("127.0.0.1", UNREAD_PORT)) else {
@@ -500,7 +514,7 @@ fn listen_for_unread(app: AppHandle) {
                     }
                 }
             } else {
-                let count = body.parse::<u32>().unwrap_or(0);
+                let count = parse_unread(&body);
                 eprintln!("unread count: {count}");
                 if let Some(tray) = app.tray_by_id("main") {
                     set_unread(&tray, count);
@@ -591,7 +605,7 @@ fn remove_account(app: AppHandle, submenu: Submenu<tauri::Wry>) {
         let _ = ffpwa(&["profile", "remove", &account.profile, "--quiet"]).status();
         let mut labels = load_labels();
         labels.remove(&account.profile);
-        let _ = fs::write(labels_path(), serde_json::Value::Object(labels).to_string());
+        write_labels(&labels_path(), labels);
         if let Some(dir) = dirs::data_dir() {
             let _ = fs::remove_file(dir.join(format!("applications/FFPWA-{}.desktop", account.site)));
         }
@@ -780,6 +794,35 @@ mod tests {
     fn parse_request_tolerates_garbage() {
         assert_eq!(parse_request(""), (String::new(), String::new()));
         assert_eq!(parse_request("GET /x"), ("/x".into(), String::new()));
+    }
+
+    #[test]
+    fn parse_unread_reads_the_count_and_falls_back_to_zero() {
+        assert_eq!(parse_unread("0"), 0);
+        assert_eq!(parse_unread("12"), 12);
+        for bad in ["", "abc", "-1", "3.5", "99999999999"] {
+            assert_eq!(parse_unread(bad), 0, "body: {bad:?}");
+        }
+    }
+
+    #[test]
+    fn labels_survive_a_write_and_read() {
+        let path = std::env::temp_dir().join(format!("teams-tray-labels-{}.json", std::process::id()));
+        let mut l = labels(json!({}));
+        set_label(&mut l, "P1", "Zoé \"Work\"", None);
+        set_label(&mut l, "P2", "me@example.com", Some("me@example.com"));
+        write_labels(&path, l.clone());
+        let stored = read_labels(&path);
+        // Damaged or unexpected content is ignored rather than crashing the tray.
+        fs::write(&path, "{ not json").unwrap();
+        let damaged = read_labels(&path);
+        fs::write(&path, "[]").unwrap();
+        let wrong_type = read_labels(&path);
+        fs::remove_file(&path).unwrap();
+        assert_eq!(stored, l);
+        assert!(damaged.is_empty());
+        assert!(wrong_type.is_empty());
+        assert!(read_labels(&path).is_empty(), "a missing file has no labels");
     }
 
     #[test]

@@ -6,7 +6,7 @@
   - Update the Install section of `README.md` (and the header comment in `install.sh`) with the short URL; keep the full URL as a fallback.
   - Consider pinning to a release tag instead of `main` so the installer script matches the AppImage version.
 
-- [ ] **Unit tests.** Add Rust unit tests for the logic in `src-tauri/src/main.rs` that doesn't need a desktop (account/label handling, `--account` argument parsing, unread-count parsing, `labels.json` read/write) and a syntax/regex check for `profile/boot.sys.mjs`. Run them with `cargo test`.
+- [x] **Unit tests.** Add Rust unit tests for the logic in `src-tauri/src/main.rs` that doesn't need a desktop (account/label handling, `--account` argument parsing, unread-count parsing, `labels.json` read/write) and a syntax/regex check for `profile/boot.sys.mjs`. Run them with `cargo test` and `node --test profile/boot.test.mjs`.
 
 - [ ] **Install tests on Ubuntu desktop LTS.** In GitHub Actions, run `install.sh` on a clean Ubuntu **24.04 LTS** and **26.04 LTS** desktop image (matrix), then check that the AppImage is installed, the checksum passes and the app starts under a virtual display (`xvfb`).
   - Note: 26.10 is an interim release, not an LTS; the current LTS after 24.04 is 26.04. Confirm which one is wanted.

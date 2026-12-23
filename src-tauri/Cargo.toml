@@ -1,6 +1,6 @@
 [package]
 name = "teams-tray"
-version = "0.2.2"
+version = "1.0.0"
 description = "Tray launcher for Microsoft Teams running as a firefoxpwa web app"
 edition = "2021"
 
